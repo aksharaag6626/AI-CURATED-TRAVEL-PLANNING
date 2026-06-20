@@ -1,0 +1,42 @@
+{
+  "name": "trip_planner",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "travel",
+    "trip-planner",
+    "ai-itinerary",
+    "nodejs",
+    "express",
+    "mongodb",
+    "mongoose",
+    "google-oauth",
+    "gemini-api",
+    "groq",
+    "llama3",
+    "leaflet-maps",
+    "tailwindcss",
+    "failover-architecture"
+  ],
+  "author": "Mohit Kumar Sahu",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@google/genai": "^2.9.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.0",
+    "express": "^5.2.1",
+    "google-auth-library": "^10.6.2",
+    "groq-sdk": "^1.2.1",
+    "mongoose": "^9.4.1",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "tailwindcss": "^4.2.2"
+  }
+}

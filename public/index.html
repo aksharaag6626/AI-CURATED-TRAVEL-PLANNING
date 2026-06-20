@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripPlanner - Your Next Adventure Starts Here</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    
+    <link rel="stylesheet" href="/css/styles.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class', 
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brandDark: 'var(--brand-dark)',
+                        brandTeal: 'var(--brand-teal)',
+                        brandTealHover: 'var(--brand-teal-hover)',
+                        brandYellow: '#F9A826',
+                        tagBg: 'var(--tag-bg)',
+                        tagText: 'var(--tag-text)',
+                        lightbg: '#F8FAFC',
+                        darkbg: '#0f172a',
+                        darkCard: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-lightbg dark:bg-darkbg text-gray-800 dark:text-gray-200 antialiased overflow-x-hidden flex flex-col min-h-screen transition-colors duration-300">
+
+    <nav class="absolute w-full top-0 z-50 transition-all duration-300">
+        <div class="w-full px-6 lg:px-12 mx-auto">
+            <div class="flex justify-between h-24 items-center">
+                <div class="flex items-center cursor-pointer select-none" onclick="navigate('home')">
+                    <span class="font-black text-3xl text-white tracking-tighter drop-shadow-sm">TRIP<span class="text-brandYellow">PLANNER</span></span>
+                </div>
+                <div class="flex items-center space-x-4 md:space-x-8 text-white font-medium">
+                    <button id="themeToggle" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur flex items-center justify-center transition">
+                        <i class="fa-solid fa-moon text-lg" id="themeIcon"></i>
+                    </button>
+                    <a href="#" onclick="navigate('home')" class="hidden md:block hover:text-brandYellow transition drop-shadow-sm">Home</a>
+                    
+                    <div id="auth-wrapper" class="flex items-center">
+                        <div id="g_id_onload"
+                            data-client_id="864095403939-aho1bolv0i1iejueoln8psh2o183rfgl.apps.googleusercontent.com"
+                            data-context="signin"
+                            data-ux_mode="popup"
+                            data-callback="handleGoogleLogin"
+                            data-auto_prompt="false">
+                        </div>
+                        <div class="g_id_signin" 
+                            data-type="standard" 
+                            data-shape="pill" 
+                            data-theme="filled_black" 
+                            data-text="signin_with" 
+                            data-size="large">
+                        </div>
+                    </div>
+
+                    <div id="user-profile" class="hidden items-center gap-3 bg-white/10 hover:bg-white/20 backdrop-blur px-2 py-1.5 rounded-full transition border border-white/10 cursor-pointer">
+                        <img id="user-avatar" src="" alt="Profile" class="w-8 h-8 rounded-full border border-brandTeal">
+                        <span id="user-name" class="text-sm font-semibold pr-3 hidden lg:block"></span>
+                        <button onclick="logout()" class="text-xs text-brandYellow hover:text-red-400 pr-2 transition"><i class="fa-solid fa-right-from-bracket"></i></button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow">
+        <section id="home" class="page-section active">
+            <div class="hero-section relative min-h-screen flex flex-col justify-center items-center px-4 pt-20 pb-16">
+                <img src="https://images.unsplash.com/photo-1488085061387-422e29b40080?q=80&w=2000&auto=format&fit=crop" 
+                     class="absolute inset-0 w-full h-full object-cover z-0" 
+                     alt="Travel Background">
+                <div class="hero-overlay absolute inset-0 bg-black/40 z-0"></div>
+                
+                <div class="z-10 relative text-center w-full max-w-6xl mx-auto flex flex-col items-center mt-12">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 text-white text-sm font-medium px-4 py-1.5 rounded-full mb-8 flex items-center shadow-lg">
+                        <i class="fa-solid fa-compass text-brandYellow mr-2"></i> Trusted by 2M+ travelers worldwide
+                    </div>
+
+                    <h1 class="text-5xl md:text-7xl font-extrabold text-white tracking-tight mb-2 drop-shadow-lg">
+                        Your Next Adventure
+                    </h1>
+                    <h1 class="text-5xl md:text-7xl font-extrabold text-brandYellow tracking-tight mb-6 drop-shadow-lg">
+                        Starts Here
+                    </h1>
+                    
+                    <p class="text-lg md:text-xl text-gray-100 mb-12 max-w-2xl drop-shadow-md font-light">
+                        Discover breathtaking destinations, plan your perfect daily schedule based on your interests, understand local history, and get accurate local budget estimates instantly.
+                    </p>
+
+                    <div class="bg-white dark:bg-darkCard p-3 md:p-4 rounded-[2rem] shadow-2xl w-full max-w-5xl mx-auto flex flex-col relative z-20">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 relative">
+                            
+                            <div class="lg:col-span-3 h-14 bg-gray-50 dark:bg-slate-800 rounded-2xl flex items-center px-4 hover:bg-gray-100 dark:hover:bg-slate-700 transition border border-transparent focus-within:border-brandTeal focus-within:bg-white dark:focus-within:bg-slate-800 relative">
+                                <i class="fa-solid fa-plane-departure text-gray-400 text-lg w-6"></i>
+                                <input type="text" id="startCityInput" autocomplete="off" placeholder="Origin (e.g. Delhi)" class="w-full h-full bg-transparent text-gray-700 dark:text-gray-200 font-medium p-2 focus:outline-none placeholder-gray-400 dark:placeholder-gray-500 text-base md:text-lg">
+                                <div id="suggestionsStart" class="suggestions-box hidden absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 shadow-xl rounded-xl max-h-60 overflow-y-auto z-50 text-left"></div>
+                            </div>
+
+                            <div class="lg:col-span-3 h-14 bg-gray-50 dark:bg-slate-800 rounded-2xl flex items-center px-4 hover:bg-gray-100 dark:hover:bg-slate-700 transition border border-transparent focus-within:border-brandTeal focus-within:bg-white dark:focus-within:bg-slate-800 relative">
+                                <i class="fa-solid fa-location-dot text-gray-400 text-lg w-6"></i>
+                                <input type="text" id="cityInput" autocomplete="off" placeholder="Destination (e.g. Ujjain)" class="w-full h-full bg-transparent text-gray-700 dark:text-gray-200 font-medium p-2 focus:outline-none placeholder-gray-400 dark:placeholder-gray-500 text-base md:text-lg">
+                                <div id="suggestionsDest" class="suggestions-box hidden absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 shadow-xl rounded-xl max-h-60 overflow-y-auto z-50 text-left"></div>
+                            </div>
+                            
+                            <div class="lg:col-span-2 h-14 bg-gray-50 dark:bg-slate-800 rounded-2xl flex items-center px-4 hover:bg-gray-100 dark:hover:bg-slate-700 transition border border-transparent focus-within:border-brandTeal focus-within:bg-white dark:focus-within:bg-slate-800">
+                                <i class="fa-solid fa-calendar-day text-gray-400 text-lg w-6"></i>
+                                <input type="number" id="daysInput" placeholder="Days" min="1" max="14" class="w-full h-full bg-transparent text-gray-700 dark:text-gray-200 font-medium p-2 focus:outline-none placeholder-gray-400 dark:placeholder-gray-500 text-base md:text-lg">
+                            </div>
+
+                            <div class="lg:col-span-2 h-14 bg-gray-50 dark:bg-slate-800 rounded-2xl flex items-center px-4 hover:bg-gray-100 dark:hover:bg-slate-700 transition border border-transparent focus-within:border-brandTeal focus-within:bg-white dark:focus-within:bg-slate-800 relative">
+                                <i class="fa-solid fa-bullseye text-gray-400 text-lg w-6"></i>
+                                <select id="purposeInput" class="w-full h-full bg-transparent text-gray-700 dark:text-gray-200 font-medium p-2 focus:outline-none text-base md:text-lg cursor-pointer">
+                                    <option value="Famous For" selected class="bg-white dark:bg-slate-800 font-bold">Famous For</option>
+                                    <option value="Leisure / Fun" class="bg-white dark:bg-slate-800">Leisure / Fun</option>
+                                    <option value="Adventure" class="bg-white dark:bg-slate-800">Adventure</option>
+                                    <option value="Religious" class="bg-white dark:bg-slate-800">Religious</option>
+                                    <option value="Romantic" class="bg-white dark:bg-slate-800">Romantic</option>
+                                    <option value="Family" class="bg-white dark:bg-slate-800">Family</option>
+                                    <option value="Nature" class="bg-white dark:bg-slate-800">Nature</option>
+                                    <option value="Cultural" class="bg-white dark:bg-slate-800">Cultural</option>
+                                    <option value="Food" class="bg-white dark:bg-slate-800">Food</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down text-gray-400 text-xs absolute right-4 pointer-events-none"></i>
+                            </div>
+
+                            <button onclick="generateItinerary()" class="lg:col-span-2 w-full h-14 bg-brandTeal hover:bg-brandTealHover text-white rounded-2xl px-6 font-bold text-lg flex justify-center items-center gap-2 transition duration-300 shadow-md whitespace-nowrap">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Plan
+                            </button>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t border-gray-100 dark:border-slate-700 flex flex-wrap items-center gap-3 px-2 justify-center">
+                            <span class="text-sm font-medium text-gray-500 dark:text-gray-400 mr-2">Popular:</span>
+                            <button onclick="presetSearch('Mumbai', 'Bali', 5, 'Romantic')" class="bg-tagBg dark:bg-slate-700 text-tagText dark:text-gray-300 hover:bg-yellow-100 dark:hover:bg-slate-600 text-sm font-medium px-4 py-1.5 rounded-full transition">Bali (Romantic)</button>
+                            <button onclick="presetSearch('London', 'Paris', 4, 'Cultural')" class="bg-tagBg dark:bg-slate-700 text-tagText dark:text-gray-300 hover:bg-yellow-100 dark:hover:bg-slate-600 text-sm font-medium px-4 py-1.5 rounded-full transition">Paris (Cultural)</button>
+                            <button onclick="presetSearch('Delhi', 'Varanasi', 3, 'Religious')" class="bg-tagBg dark:bg-slate-700 text-tagText dark:text-gray-300 hover:bg-yellow-100 dark:hover:bg-slate-600 text-sm font-medium px-4 py-1.5 rounded-full transition">Varanasi (Religious)</button>
+                            <button onclick="presetSearch('Bhopal', 'Ujjain', 2, 'Religious')" class="bg-tagBg dark:bg-slate-700 text-tagText dark:text-gray-300 hover:bg-yellow-100 dark:hover:bg-slate-600 text-sm font-medium px-4 py-1.5 rounded-full transition">Ujjain (Religious)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="itinerary" class="page-section min-h-screen pt-24 pb-16">
+            <div class="max-w-7xl mx-auto px-4 lg:px-8">
+                
+                <button onclick="navigate('home')" class="flex items-center mb-8 cursor-pointer text-brandDark dark:text-gray-200 bg-white dark:bg-darkCard border border-gray-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-brandTeal dark:hover:border-brandTeal hover:text-brandTeal px-6 py-3 rounded-xl transition-all duration-300 font-bold text-lg md:text-xl w-max relative z-20">
+                    <i class="fa-solid fa-arrow-left mr-3"></i> New Search
+                </button>
+
+                <div id="loading-screen" class="hidden flex flex-col items-center justify-center py-32">
+                    <div class="relative w-24 h-24 mb-8">
+                        <div class="absolute inset-0 border-4 border-gray-200 dark:border-slate-700 rounded-full"></div>
+                        <div class="absolute inset-0 border-4 border-brandTeal rounded-full border-t-transparent animate-spin"></div>
+                        <i class="fa-solid fa-map-location-dot text-2xl text-brandTeal absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold text-brandDark dark:text-white mb-3">Curating your trip...</h3>
+                    <p class="text-gray-500 dark:text-gray-400 text-lg text-center">Prioritizing your selected interests, verifying lowest budgets, and fetching 3AC routes.</p>
+                    <div class="mt-6 text-sm text-brandTeal bg-brandTeal/10 px-4 py-2 rounded-full font-medium" id="loading-status">Connecting to Backend...</div>
+                </div>
+
+                <div id="results-screen" class="hidden space-y-12">
+                    
+                    <div class="relative rounded-3xl shadow-2xl overflow-hidden bg-brandDark border border-gray-200 dark:border-slate-700 min-h-[350px]">
+                        <img id="res-hero-bg-img" src="" alt="" 
+                             class="absolute inset-0 w-full h-full object-cover opacity-70 z-0 transition-opacity duration-1000">
+                        <div class="absolute inset-0 bg-gradient-to-r from-brandDark/90 via-brandDark/50 to-transparent z-10"></div>
+                        
+                        <div class="p-8 md:p-12 relative z-20 flex flex-col md:flex-row justify-between items-center gap-8 h-full">
+                            <div class="text-white text-center md:text-left w-full md:w-auto">
+                                
+                                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-4">
+                                    <span id="res-theme-badge" class="bg-brandTeal text-white px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase shadow-md inline-block">
+                                        <i class="fa-solid fa-star mr-1"></i> Theme
+                                    </span>
+                                    <div id="res-reality-badge-container" class="hidden group relative inline-block">
+                                        <span id="res-reality-badge" class="bg-emerald-500 text-white px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase shadow-md cursor-help flex items-center border border-emerald-400/50">
+                                            <i class="fa-solid fa-circle-check mr-1.5"></i> AI Verified
+                                        </span>
+                                        <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-slate-900 text-white text-xs rounded-xl shadow-xl normal-case tracking-normal z-50 pointer-events-none border border-slate-700/50">
+                                            <div class="font-bold text-emerald-400 mb-1 border-b border-slate-700 pb-1"><i class="fa-solid fa-shield-halved mr-1"></i> Reality Check Passed</div>
+                                            <span id="res-reality-notes">Validating...</span>
+                                            <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-slate-900"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h2 id="res-title" class="text-5xl md:text-7xl font-extrabold mb-2 tracking-tight capitalize drop-shadow-md">Destination</h2>
+                                <p id="res-subtitle" class="text-xl text-gray-200 font-semibold flex items-center justify-center md:justify-start gap-2 drop-shadow">
+                                    <i class="fa-regular fa-clock"></i> <span id="res-days-text">X Days Trip</span>
+                                    <span class="mx-2 opacity-50">•</span>
+                                    <i class="fa-solid fa-bullseye text-brandYellow"></i> <span id="res-purpose-text" class="text-brandYellow">Purpose</span>
+                                </p>
+                                
+                                <div class="mt-5 inline-flex items-center gap-3 bg-white/20 px-5 py-3 rounded-xl backdrop-blur-md border border-white/20 shadow-lg text-left">
+                                    <i class="fa-solid fa-cloud-sun text-brandYellow text-2xl"></i>
+                                    <span class="text-sm font-medium text-gray-100 leading-tight">Ideal time to visit:<br><span id="res-ideal-time" class="text-white font-bold text-lg">October to March</span></span>
+                                </div>
+                            </div>
+                            
+                            <div class="glass-card text-brandDark dark:text-white p-8 rounded-3xl shadow-2xl w-full md:w-auto min-w-[300px] text-center transform hover:scale-105 transition duration-300">
+                                <p class="text-sm text-brandDark dark:text-gray-300 mb-2 font-bold uppercase tracking-wider">Absolute Min. Budget</p>
+                                <h3 id="res-total-cost" class="text-5xl font-extrabold text-brandTeal mb-2">₹0</h3>
+                                <div class="inline-block text-xs text-brandDark dark:text-gray-200 font-semibold bg-white/50 dark:bg-white/10 rounded-full px-4 py-2 mt-2">
+                                    Backpacker stays, cheap eats & transit
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 max-w-5xl mx-auto">
+                        <h3 class="text-3xl font-bold text-brandDark dark:text-white mb-6 flex items-center gap-3">
+                            <i class="fa-solid fa-plane-up text-brandTeal"></i> Feasible Travel Routes
+                        </h3>
+                        <p class="text-gray-500 dark:text-gray-400 mb-6 font-medium">Verified, famous, and practical travel options from <strong id="res-start-city-display" class="text-brandTeal">Origin</strong> to your destination.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="res-travel-options-container">
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-3xl font-bold text-brandDark dark:text-white mb-8 text-center flex justify-center items-center gap-3">
+                            <i class="fa-solid fa-route text-brandTeal"></i> Daily Schedule Details
+                        </h3>
+                        <p class="text-center text-gray-500 dark:text-gray-400 mb-8 font-medium">Click on a day to view the detailed schedule. Activities are prioritized based on your theme!</p>
+                        
+                        <div class="max-w-4xl mx-auto space-y-6" id="res-days-container">
+                        </div>
+                    </div>
+
+                    <div class="pt-8 max-w-5xl mx-auto mb-12">
+                        <h3 class="text-3xl font-bold text-brandDark dark:text-white mb-6 text-center flex justify-center items-center gap-3">
+                            <i class="fa-solid fa-map-location-dot text-brandTeal"></i> Interactive Route Map
+                        </h3>
+                        <div class="map-wrapper p-2 bg-white dark:bg-darkCard rounded-3xl shadow-lg border border-gray-100 dark:border-slate-700">
+                            <div id="itinerary-map" class="w-full h-[400px] md:h-[500px] rounded-2xl z-10 relative"></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-8 border-t border-gray-200 dark:border-slate-700 max-w-5xl mx-auto pb-4">
+                        <h3 class="text-3xl font-bold text-brandDark dark:text-white mb-2 text-center flex justify-center items-center gap-3">
+                            <i class="fa-solid fa-utensils text-brandYellow"></i> Famous Local Eateries
+                        </h3>
+                        <p class="text-center text-gray-500 dark:text-gray-400 mb-8">Click on a restaurant to view it on Google Maps.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="res-restaurants-container">
+                        </div>
+                    </div>
+
+                    <div class="pt-12 border-t border-gray-200 dark:border-slate-700 max-w-5xl mx-auto pb-8">
+                        <h3 class="text-3xl font-bold text-brandDark dark:text-white mb-6 text-center flex justify-center items-center gap-3">
+                            <i class="fa-solid fa-book-open text-brandTeal"></i> A Brief History of <span id="res-history-city" class="capitalize">the City</span>
+                        </h3>
+                        <div class="bg-white dark:bg-darkCard p-8 md:p-10 rounded-3xl shadow-lg border border-gray-100 dark:border-slate-700 relative overflow-hidden">
+                            <i class="fa-solid fa-quote-left absolute text-8xl text-brandTeal opacity-5 -top-4 -left-4"></i>
+                            <p id="res-history-text" class="text-gray-600 dark:text-gray-300 leading-relaxed text-lg font-medium relative z-10 text-justify md:text-left"></p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="relative bg-[#0B1120] text-gray-300 py-16 border-t border-slate-800 overflow-hidden">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-brandTeal/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8">
+                
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="font-black text-2xl text-white tracking-tighter select-none cursor-pointer flex items-center" onclick="navigate('home')">
+                        TRIP<span class="text-brandTeal">PLANNER</span>
+                    </div>
+                    <p class="text-sm text-gray-400 leading-relaxed pr-4 font-medium">
+                        Plan smarter, travel better. We use advanced AI and local insights to curate priority itineraries based on your theme.
+                    </p>
+                    <div class="flex space-x-4 pt-2">
+                        <a href="https://github.com/mohit8707" target="_blank" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center hover:bg-white hover:text-black transition-all duration-300 transform hover:-translate-y-1 shadow-lg group">
+                            <i class="fa-brands fa-github text-lg group-hover:scale-110 transition-transform"></i>
+                        </a>
+                        <a href="https://www.linkedin.com/in/mohit-kumarsahu?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center hover:bg-[#0A66C2] hover:text-white transition-all duration-300 transform hover:-translate-y-1 shadow-lg group">
+                            <i class="fa-brands fa-linkedin-in text-lg group-hover:scale-110 transition-transform"></i>
+                        </a>
+                        <a href="https://www.instagram.com/akshara_875?igsh=dzgzeHVvNGc1Nzg5" target="_blank" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:text-white hover:border-transparent transition-all duration-300 transform hover:-translate-y-1 shadow-lg group">
+                            <i class="fa-brands fa-instagram text-lg group-hover:scale-110 transition-transform"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <h4 class="text-white font-bold mb-6 tracking-wider uppercase text-sm">Discover</h4>
+                    <ul class="space-y-4 text-sm font-medium">
+                        <li>
+                            <a href="#" onclick="presetSearch('Delhi', 'Manali', 4, 'Adventure')" class="text-gray-400 hover:text-brandYellow transition flex items-center group relative pl-4">
+                                <span class="absolute left-0 w-1.5 h-1.5 rounded-full bg-brandTeal opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                                <span class="group-hover:translate-x-1 transition-transform">Mountain Escapes</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" onclick="presetSearch('Delhi', 'Jaipur', 3, 'Cultural')" class="text-gray-400 hover:text-brandYellow transition flex items-center group relative pl-4">
+                                <span class="absolute left-0 w-1.5 h-1.5 rounded-full bg-brandTeal opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                                <span class="group-hover:translate-x-1 transition-transform">Heritage Tours</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" onclick="presetSearch('Mumbai', 'Goa', 3, 'Beach & Coastal')" class="text-gray-400 hover:text-brandYellow transition flex items-center group relative pl-4">
+                                <span class="absolute left-0 w-1.5 h-1.5 rounded-full bg-brandTeal opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                                <span class="group-hover:translate-x-1 transition-transform">Coastal Retreats</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <h4 class="text-white font-bold mb-6 tracking-wider uppercase text-sm">Support</h4>
+                    <ul class="space-y-4 text-sm font-medium">
+                        <li>
+                            <a href="mailto:sahumohitkumar103@gmail.com?subject=TripPlanner%20Support" class="text-gray-400 hover:text-brandYellow transition flex items-center group relative pl-4">
+                                <span class="absolute left-0 w-1.5 h-1.5 rounded-full bg-brandTeal opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                                <span class="group-hover:translate-x-1 transition-transform">Help Center</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" onclick="openPrivacyPolicy(event)" class="text-gray-400 hover:text-brandYellow transition flex items-center group relative pl-4">
+                                <span class="absolute left-0 w-1.5 h-1.5 rounded-full bg-brandTeal opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                                <span class="group-hover:translate-x-1 transition-transform">Privacy Policy</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="mailto:aksharagrawal16062006@gmail.com?subject=TripPlanner%20Feedback" class="text-gray-400 hover:text-brandYellow transition flex items-center group relative pl-4">
+                                <span class="absolute left-0 w-1.5 h-1.5 rounded-full bg-brandTeal opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                                <span class="group-hover:translate-x-1 transition-transform">Email Feedback</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-4">
+                    <div class="bg-slate-800/40 border border-slate-700/50 p-6 rounded-2xl backdrop-blur-sm">
+                        <h4 class="text-white font-bold mb-2 tracking-wide text-sm flex items-center">
+                            Stay Updated
+                        </h4>
+                        <p class="text-xs text-gray-400 mb-4 leading-relaxed font-medium">Subscribe for the latest AI travel features and trending routes.</p>
+                        <div class="flex relative group">
+                            <input type="email" id="nl-email" placeholder="Enter your email" class="bg-slate-900/80 text-white pl-4 pr-12 py-3 rounded-xl w-full focus:outline-none focus:ring-1 focus:ring-brandTeal border border-slate-700 focus:border-transparent text-sm transition-all shadow-inner">
+                            <button onclick="if(document.getElementById('nl-email').value) { alert('Thanks for subscribing!'); document.getElementById('nl-email').value=''; }" class="absolute right-1 top-1 bottom-1 bg-brandTeal hover:bg-brandTealHover text-white w-10 rounded-lg transition-colors flex items-center justify-center">
+                                <i class="fa-solid fa-paper-plane text-sm group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <div class="border-t border-slate-800 mt-16 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500 font-medium">
+                <p>© <script>document.write(new Date().getFullYear())</script> TripPlanner AI. All rights reserved.</p>
+                <div class="flex space-x-4 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-brandTeal transition">Terms</a>
+                    <a href="#" onclick="openPrivacyPolicy(event)" class="hover:text-brandTeal transition">Privacy</a>
+                    <a href="#" class="hover:text-brandTeal transition">Cookies</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="privacy-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/60 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden flex flex-col m-4 transform scale-95 transition-transform duration-300 border border-gray-100 dark:border-slate-700">
+            <div class="px-8 py-6 border-b border-gray-100 dark:border-slate-800 flex justify-between items-center bg-gray-50 dark:bg-slate-800/30">
+                <h2 class="text-xl font-bold text-brandDark dark:text-white flex items-center">
+                    <i class="fa-solid fa-shield-halved text-brandTeal mr-3"></i> Privacy Policy
+                </h2>
+                <button onclick="closePrivacyPolicy()" class="text-gray-400 hover:text-red-500 transition-colors bg-white dark:bg-slate-800 w-8 h-8 rounded-full flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="p-8 overflow-y-auto text-gray-600 dark:text-gray-400 space-y-6 text-sm leading-relaxed">
+                <div>
+                    <h3 class="text-base font-bold text-brandDark dark:text-gray-200 mb-2">1. Information We Collect</h3>
+                    <p>We collect information you provide directly to us, such as when you create an account via Google Sign-In (name, email, profile picture) and the travel queries you input to generate itineraries.</p>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-brandDark dark:text-gray-200 mb-2">2. How We Use Information</h3>
+                    <p>Your data is used strictly to provide, maintain, and improve our AI-driven travel planning services. Your travel queries are processed securely to generate personalized results.</p>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-brandDark dark:text-gray-200 mb-2">3. Data Storage & Security</h3>
+                    <p>We use encrypted databases to cache generated itineraries for performance optimization. We implement appropriate technical and organizational measures to protect your personal information against unauthorized access.</p>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-brandDark dark:text-gray-200 mb-2">4. Third-Party Services</h3>
+                    <p>We use Google Identity Services for secure authentication, along with external mapping and AI generation APIs. These services may collect information as governed by their respective privacy policies. We never sell your personal data.</p>
+                </div>
+            </div>
+            <div class="px-8 py-5 border-t border-gray-100 dark:border-slate-800 bg-gray-50 dark:bg-slate-800/50 text-right">
+                <button onclick="closePrivacyPolicy()" class="bg-brandTeal hover:bg-brandTealHover text-white px-8 py-2.5 rounded-xl font-bold transition-colors shadow-md">
+                    I Understand
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/mockData.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+</html>
