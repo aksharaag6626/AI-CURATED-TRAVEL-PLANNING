@@ -356,7 +356,7 @@ app.post('/api/generate-itinerary', async (req, res) => {
     const processAndSend = async (parsedData, resObj) => {
         if (!parsedData.is_valid) return resObj.json(parsedData);
         
-        const finalStart = (parsedData.corrected_start_city || startCity).toLowerCase().trim();
+        const finalStart =(parsedData.corrected_start_city || startCity).toLowerCase().trim();
         const finalDest = (parsedData.corrected_destination_city || city).toLowerCase().trim();
         
         try {
@@ -406,7 +406,7 @@ app.post('/api/generate-itinerary', async (req, res) => {
         return await processAndSend(parsedData, res);
 
     } catch (err1) {
-        console.error(`❌ Gemini (Account 1) Failed!`);
+        console.error(err1);
 
         // STAGE 2: GEMINI 2
         try {
